@@ -323,7 +323,7 @@ html.intro-active .card{animation-play-state:paused!important}
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var FS = [
-    'precision highp float;uniform vec2 r;uniform float t;uniform float seed;uniform float lite;uniform float sx;uniform vec3 deep;uniform vec3 cloud;uniform vec3 orb;uniform float oa;uniform float ok;uniform float ns;uniform float shoot;uniform float rnd;',
+    'precision highp float;uniform vec2 r;uniform float t;uniform float seed;uniform float lite;uniform vec2 pos;uniform vec3 deep;uniform vec3 cloud;uniform vec3 orb;uniform float oa;uniform float ok;uniform float ns;uniform float shoot;uniform float rnd;',
     'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
     'float fbm(vec2 p){float a=.5,s=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){s+=a*n(p);p=m*p;a*=.48;}return s;}',
@@ -346,7 +346,7 @@ html.intro-active .card{animation-play-state:paused!important}
     ' c=c*1.1+vec3(.012,.008,.004);',
     ' float air=smoothstep(.02,.95,k)*mix(1.,.3,smoothstep(.6,.9,uv.y));',
     ' vec3 day=mix(deep,cloud,air);',
-    ' float wide=step(1.,r.x/r.y);vec2 sun=vec2(sx,mix(1.04,1.03,wide));',
+    ' float wide=step(1.,r.x/r.y);vec2 sun=pos;',
     ' air*=mix(.45,1.,wide)*1.21;day=mix(deep,cloud,air);',
     ' float sd=length((uv-sun)*vec2(r.x/r.y,1.));',
     ' day=mix(day,orb,exp(-sd*sd*mix(247.,19.75,wide)*ok)*oa);',
@@ -383,8 +383,7 @@ html.intro-active .card{animation-play-state:paused!important}
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  var u=function(n){return gl.getUniformLocation(pr,n)},uR=u('r'),uT=u('t'),uS=u('seed'),uL=u('lite'),uX=u('sx');
-  var iq=document.getElementById('navInquiry');
+  var u=function(n){return gl.getUniformLocation(pr,n)},uR=u('r'),uT=u('t'),uS=u('seed'),uL=u('lite'),uX=u('pos'),arc=.5;
   /* ---------- day / night cycle ----------
      Follows the real sun over Lancaster, so sunrise and sunset move with the seasons.
      To preview a time of day (UK time, today), add ?sky=21:30 to the page address. */
@@ -412,11 +411,15 @@ html.intro-active .card{animation-play-state:paused!important}
     var l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
     var dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/r;
     var H=(((280.46061837+360.98564736629*n-2.8-ra)%360)+540)%360-180,lat=54.05*r;
-    return {h:Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H*r))/r,am:H<0};
+    /* how far through the current day (sunrise to sunset) or night (sunset to sunrise), 0 to 1 */
+    var H0=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-.833*r)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))))/r;
+    var p=Math.abs(H)<=H0?(H+H0)/(2*H0):((H-H0+360)%360)/(360-2*H0);
+    return {p:p,h:Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H*r))/r,am:H<0};
   }
   function blend(a,b,t){return a.map(function(v,i){return v.map?blend(v,b[i],t):v+(b[i]-v)*t})}
   function updateSky(){
     var s=sunNow(ukTime()),edge=s.am?SKY.dawn:SKY.dusk,c=function(v){return Math.max(0,Math.min(1,v))};
+    arc=s.p;
     stars=c((-s.h-2)/6); /* fade in through twilight */
     sky=s.h<0?blend(SKY.night,edge,c((s.h+8)/8)):blend(edge,SKY.day,c(s.h/10));
     root.style.setProperty('--sky','rgb('+sky[0].map(function(v){return Math.round(v*255)})+')');
@@ -443,9 +446,9 @@ html.intro-active .card{animation-play-state:paused!important}
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(uR,w,h);gl.uniform1f(uT,reduced?12:(now-t0)/1000+12);gl.uniform1f(uS,7.3);
     gl.uniform1f(uL,root.classList.contains('dark')?0:1);
-    /* sun sits halfway between the middle of the screen and "Inquiry" (hidden on mobile) */
-    var b=iq.getBoundingClientRect();
-    gl.uniform1f(uX,b.width?.25+(b.left+b.width/2)/2/canvas.clientWidth:.68);
+    /* sun (by day) and moon (by night) travel left to right on an arc: low at the edges, highest halfway */
+    var low=canvas.clientWidth>=canvas.clientHeight?.42:.7;
+    gl.uniform2f(uX,-.06+1.12*arc,low+(1.02-low)*Math.sin(Math.PI*arc));
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   function still(){draw(performance.now())}
@@ -537,7 +540,7 @@ var PROJECTS=[
   d:['A 3D model of the first watch (proper watch) I bought myself, designed for VFX and product visualisation. The model was constructed in Maya and the leather straps were sculpted in Blender, with a high-poly mesh baked in Substance Painter.'],m:[['Field','3D Visualisation'],['Software','Maya, Blender, Substance Painter, Photoshop']],
   vids:[P+'Personal Projects/Seiko Dress Watch/LiquidSeiko.webm',P+'Personal Projects/Seiko Dress Watch/SeikoShot1.webm'],
   grid:true, /* images sit in the same two-column grid as the videos */
-  wide:P+'Personal Projects/Seiko Dress Watch/SeikoWide.webm', /* full-width widescreen video at the end */
+  wide:P+'Personal Projects/Seiko Dress Watch/Main_720p.webm', /* full-width widescreen video at the end */
   im:['1.png','3.png'].map(function(f){return P+'Personal Projects/Seiko Dress Watch/'+f})},
  {n:'Youtube Thumbnails',kind:'gd',sub:'Thumbnail Design',year:'2026',
   d:['A selection of YouTube thumbnail designs made for creators and channels.'],
