@@ -23,12 +23,25 @@
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
 p,h1,h2,ul,dl,dd{margin:0}
+#smoke{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;pointer-events:none;z-index:0}
 #glow{position:fixed;inset:-10%;background:center/cover no-repeat;filter:blur(80px) saturate(1.2);opacity:0;transition:opacity .6s ease;pointer-events:none;z-index:0}
 #glow.on{opacity:.16}
 
 /* top bar */
 .top{position:fixed;left:0;right:0;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:16px;line-height:1.25}
-.top .c{display:flex;align-items:center;gap:6px}
+.top{pointer-events:none;column-gap:16px}.top>*{pointer-events:auto}
+.who{white-space:nowrap}
+/* day / night slider with the time and date underneath */
+.top .c{display:flex;flex-direction:column;align-items:center;gap:4px;width:220px}
+#tod{color:inherit;-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:pointer}
+#tod::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:currentColor}
+#tod::-moz-range-track{height:2px;border-radius:2px;background:currentColor}
+#tod::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border:0;border-radius:50%;background:currentColor;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+#tod::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:currentColor;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.clock{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top #todReset{font-size:11px;line-height:1;padding:3px 9px;border:1px solid currentColor;border-radius:999px}
+.top #todReset[hidden]{display:none}
+html.dark #tod,html.dark .top #todReset{display:none} /* the slider drives the light mode sky only */
 .top .r{display:flex;justify-content:flex-end;gap:26px}
 .top a:hover,.top button:hover,.social a:hover{opacity:.55}
 .top a,.top button,.social a{transition:opacity .2s}
@@ -118,6 +131,12 @@ dl{display:grid;gap:14px}dt{color:var(--mid);font-size:12px;margin-bottom:5px}dd
 .inq .note{font-size:12px;color:var(--mid);font-weight:400;margin:0}
 .side .pi{margin-bottom:.95em}.side .pi span{color:var(--mid);font-weight:400}
 .sd-ft{padding-top:14px}
+/* light mode home page: blue sky with white text (project pages and panels stay white with dark text) */
+html:not(.dark),html:not(.dark) body{background:var(--sky,#126ecc)}
+html:not(.dark) .top,html:not(.dark) main{color:#fff;text-shadow:0 1px 2px rgba(0,40,90,.45),0 0 12px rgba(0,45,100,.5)}
+html:not(.dark) .subt{color:#fff}
+html:not(.dark) #menuBtn i{background:#fff;box-shadow:0 1px 8px rgba(0,45,100,.35)}
+html:not(.dark) #glow.on{opacity:.08}
 /* secret dark mode: the name in the top bar is the switch */
 .top #themeBtn{cursor:default;opacity:1;-webkit-tap-highlight-color:transparent}
 html.dark{--bg:#111;--ink:#eee;--mid:#999;color-scheme:dark}
@@ -143,7 +162,8 @@ html.dark .send{color:var(--bg)}
 .mc span{display:block;padding-top:6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:820px){
   html,body{font-size:12.5px}
-  .top{grid-template-columns:1fr 1fr}.top .c{display:none}
+  .top{grid-template-columns:1fr 1fr}
+  .top .c{position:fixed;left:16px;right:16px;width:auto;top:calc(var(--k)*52px + var(--t)*.84 + 14px)}
   .top .r>button:not(#menuBtn),.social,.rail{display:none}
   /* --t is the "Portfolio" size; the icon spans its capital height (top of the P to the baseline) */
   :root{--t:min(calc(var(--k)*150px),calc((100vw - 90px)/3.3))}
@@ -164,7 +184,7 @@ html.dark .send{color:var(--bg)}
   .sd-ft{position:absolute;left:calc(50% - 30px);bottom:calc(16px + 5vh + env(safe-area-inset-bottom));padding:0}
   .sd-body{padding-bottom:calc(90px + 5vh);-webkit-mask-image:none;mask-image:none}
   #sideMenu{display:flex;top:calc(var(--k)*52px + var(--t)*.84 + 14px)}
-  .mob{display:flex;flex-direction:column;gap:12px;position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;--s:clamp(96px,calc((100vh - 250px)/2),230px);--s:clamp(96px,calc((100svh - 250px)/2),230px)}
+  .mob{display:flex;flex-direction:column;gap:12px;position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:1;--s:clamp(96px,calc((100vh - 270px)/2),230px);--s:clamp(96px,calc((100svh - 270px)/2),230px)}
   .subt{top:calc(var(--k)*212px)}
   .pg{grid-template-columns:1fr;display:block}.l{position:static;height:auto;gap:36px}.rt{padding:0 16px 16px}
   .l h2{font-size:56px}.grid{grid-template-columns:1fr}
@@ -180,11 +200,15 @@ html.intro-active .card{animation-play-state:paused!important}
 </head>
 <body>
 <div id="intro" aria-hidden="true"><video id="introVideo" muted playsinline preload="auto"></video></div>
+<canvas id="smoke" aria-hidden="true"></canvas>
 <div id="glow"></div>
 
 <header class="top">
-  <p>Multimedia Designer</p>
-  <div class="c"><button type="button" id="themeBtn">Joe Walker</button></div>
+  <p class="who"><button type="button" id="themeBtn">Joe Walker</button> | Multimedia Designer</p>
+  <div class="c">
+    <input type="range" id="tod" min="0" max="1439" step="5" value="720" aria-label="Time of day for the sky (UK time)">
+    <div class="clock"><time id="clock"></time><button type="button" id="todReset" hidden>Reset</button></div>
+  </div>
   <nav class="r"><button id="navPricing">Pricing</button><button id="navInquiry">Inquiry</button><button id="navAbout">About</button><button type="button" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="sideMenu"><i></i><i></i><i></i><i></i><i></i></button></nav>
 </header>
 
@@ -293,6 +317,146 @@ html.intro-active .card{animation-play-state:paused!important}
   intro.addEventListener('click',finish);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'||e.key===' '||e.key==='Enter')finish()},{once:true});
 })();
+/* ---------- home page smoke: crimson silk drawn in WebGL (dark mode: crimson on black, light mode: a sky that follows UK day and night) ---------- */
+(function(){
+  var canvas=document.getElementById('smoke'),root=document.documentElement;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var FS = [
+    'precision highp float;uniform vec2 r;uniform float t;uniform float seed;uniform float lite;uniform float sx;uniform vec3 deep;uniform vec3 cloud;uniform vec3 orb;uniform float oa;uniform float ok;uniform float ns;uniform float shoot;uniform float rnd;',
+    'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}',
+    'float fbm(vec2 p){float a=.5,s=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<4;i++){s+=a*n(p);p=m*p;a*=.48;}return s;}',
+    'void main(){',
+    ' vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y+seed;float tt=t*.05;',
+    ' vec2 q=vec2(fbm(p*.8+vec2(0.,tt)),fbm(p*.8+vec2(5.2,1.3)-tt));',
+    ' vec2 w=vec2(fbm(p*.7+2.*q+vec2(1.7,9.2)+tt*.8),fbm(p*.7+2.*q+vec2(8.3,2.8)-tt*.6));',
+    ' float f=fbm(p*.6+2.3*w);',
+    ' float body=smoothstep(.28,.72,f);',
+    ' float sheen=clamp(pow(1.-abs(f-.52)*2.6,2.),0.,1.);',
+    ' float v=body*.62+sheen*.62;',
+    ' float m=smoothstep(.05,.70,length(vec2(uv.x-.5,(uv.y-.40)*.8)));',
+    ' m=mix(.22,1.,m)*mix(.5,1.,smoothstep(1.,.3,uv.y));',
+    ' v=v*m*.95;',
+    ' float k=clamp(v,0.,1.);',
+    ' vec3 c;',
+    ' vec3 hue=vec3(.86,.08,.235);',
+    ' c=hue*smoothstep(.02,.55,k)*(.35+.9*k);',
+    ' c+=(h(gl_FragCoord.xy+fract(t))-.5)/200.;',
+    ' c=c*1.1+vec3(.012,.008,.004);',
+    ' float air=smoothstep(.02,.95,k)*mix(1.,.3,smoothstep(.6,.9,uv.y));',
+    ' vec3 day=mix(deep,cloud,air);',
+    ' float wide=step(1.,r.x/r.y);vec2 sun=vec2(sx,mix(1.04,1.03,wide));',
+    ' air*=mix(.45,1.,wide)*1.21;day=mix(deep,cloud,air);',
+    ' float sd=length((uv-sun)*vec2(r.x/r.y,1.));',
+    ' day=mix(day,orb,exp(-sd*sd*mix(247.,19.75,wide)*ok)*oa);',
+    /* night sky: twinkling stars, plus a shooting star now and then */
+    ' float night=ns*lite;',
+    ' if(night>0.){',
+    '  vec2 cell=floor(gl_FragCoord.xy/14.);float a=h(cell+3.1);',
+    '  if(a>.92){vec2 at=cell*14.+2.+10.*vec2(h(cell+11.7),h(cell+27.3));',
+    '   float tw=.7+.3*sin(t*(1.+2.*h(cell+5.))+a*90.);',
+    '   day+=vec3(.9,.93,1.)*smoothstep(.8+1.1*h(cell+9.),0.,length(gl_FragCoord.xy-at))*tw*night;}',
+    '  float T=6.,id=floor(t/T)+floor(rnd*997.);',
+    '  float go=(mod(t,T)-h(vec2(id,1.))*(T-1.))/.9;', /* random start inside each 6 second window */
+    '  if(shoot>0.&&h(vec2(id,2.))>.3&&go>0.&&go<1.){', /* and some windows are skipped */
+    '   float asp=r.x/r.y,side=h(vec2(id,3.))>.5?1.:-1.;',
+    '   vec2 dir=normalize(vec2(side,-.3-.4*h(vec2(id,4.))));',
+    '   vec2 from=vec2((.2+.6*h(vec2(id,5.)))*asp,.72+.25*h(vec2(id,6.)));',
+    '   vec2 head=from+dir*go*.5,pa=vec2(uv.x*asp,uv.y)-(head-dir*.18);',
+    '   float along=clamp(dot(pa,dir)/.18,0.,1.);',
+    '   float line=smoothstep(.0045,0.,length(pa-dir*.18*along));',
+    '   day+=vec3(1.)*line*along*sin(go*3.1416)*night;',
+    '  }',
+    ' }',
+    ' gl_FragColor=vec4(clamp(mix(c,day,lite),0.,1.),1.);',
+    '}'
+  ].join('\n');
+  var gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+  function off(){canvas.style.display='none'}
+  if(!gl)return off();
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+  var pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return off();
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  var u=function(n){return gl.getUniformLocation(pr,n)},uR=u('r'),uT=u('t'),uS=u('seed'),uL=u('lite'),uX=u('sx');
+  var iq=document.getElementById('navInquiry');
+  /* ---------- day / night cycle ----------
+     Follows the real sun over Lancaster, so sunrise and sunset move with the seasons.
+     To preview a time of day (UK time, today), add ?sky=21:30 to the page address. */
+  var SKY={ /* sky colour, cloud colour, sun/moon colour, glow strength, glow tightness */
+    night:[[.015,.035,.13],[.09,.15,.33],[.82,.86,.96],.7,2.6],
+    dawn: [[.20,.25,.56],[.76,.38,.48],[1.,.68,.42],.9,1],
+    day:  [[.069,.43,.801],[.364,.696,.953],[1.,.84,.36],.95,1],
+    dusk: [[.19,.13,.43],[.78,.31,.27],[1.,.54,.24],.95,1]
+  };
+  var uD=u('deep'),uC=u('cloud'),uO=u('orb'),uA=u('oa'),uK=u('ok'),uN=u('ns'),uH=u('shoot'),uR2=u('rnd'),sky,skyAt=0,stars=0,rand=Math.random();
+  var forced=/[?&]sky=(\d{1,2}):(\d{2})/.exec(location.search);
+  var picked=forced?+forced[1]*60+ +forced[2]:null; /* minutes after midnight, or null for the live time */
+  function ukMinutes(d){
+    var t=d.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour12:false}).split(':');
+    return (+t[0]%24)*60+ +t[1];
+  }
+  function ukTime(){
+    var d=new Date();
+    if(picked===null)return d;
+    d.setTime(d.getTime()+(picked-ukMinutes(d))*60000);
+    return d;
+  }
+  function sunNow(date){ /* height of the sun in degrees, and whether it is still morning */
+    var r=Math.PI/180,n=date/864e5-10957.5,g=(357.528+.9856003*n)*r;
+    var l=(280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
+    var dec=Math.asin(Math.sin(e)*Math.sin(l)),ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/r;
+    var H=(((280.46061837+360.98564736629*n-2.8-ra)%360)+540)%360-180,lat=54.05*r;
+    return {h:Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H*r))/r,am:H<0};
+  }
+  function blend(a,b,t){return a.map(function(v,i){return v.map?blend(v,b[i],t):v+(b[i]-v)*t})}
+  function updateSky(){
+    var s=sunNow(ukTime()),edge=s.am?SKY.dawn:SKY.dusk,c=function(v){return Math.max(0,Math.min(1,v))};
+    stars=c((-s.h-2)/6); /* fade in through twilight */
+    sky=s.h<0?blend(SKY.night,edge,c((s.h+8)/8)):blend(edge,SKY.day,c(s.h/10));
+    root.style.setProperty('--sky','rgb('+sky[0].map(function(v){return Math.round(v*255)})+')');
+  }
+  var t0=performance.now(),drawn=0;
+  var tod=document.getElementById('tod'),clock=document.getElementById('clock'),reset=document.getElementById('todReset');
+  function showClock(){
+    var now=new Date(),m=picked===null?ukMinutes(now):picked;
+    var two=function(n){return (n<10?'0':'')+n};
+    tod.value=m;
+    clock.textContent=two(Math.floor(m/60))+':'+two(m%60)+' \u00b7 '+now.toLocaleDateString('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    tod.setAttribute('aria-valuetext',clock.textContent);
+    reset.hidden=picked===null;
+  }
+  function changed(){showClock();skyAt=0;sky=null;if(reduced)still()}
+  tod.addEventListener('input',function(){picked=+tod.value;changed()});
+  reset.addEventListener('click',function(){picked=null;changed()});
+  showClock();setInterval(showClock,5000);
+  function draw(now){
+    if(!sky||now-skyAt>30000){skyAt=now;updateSky()}
+    gl.uniform3fv(uD,sky[0]);gl.uniform3fv(uC,sky[1]);gl.uniform3fv(uO,sky[2]);gl.uniform1f(uA,sky[3]);gl.uniform1f(uK,sky[4]);
+    gl.uniform1f(uN,stars);gl.uniform1f(uH,reduced?0:1);gl.uniform1f(uR2,rand);
+    var w=Math.max(2,Math.round(canvas.clientWidth*.55)),h=Math.max(2,Math.round(canvas.clientHeight*.55));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
+    gl.uniform2f(uR,w,h);gl.uniform1f(uT,reduced?12:(now-t0)/1000+12);gl.uniform1f(uS,7.3);
+    gl.uniform1f(uL,root.classList.contains('dark')?0:1);
+    /* sun sits halfway between the middle of the screen and "Inquiry" (hidden on mobile) */
+    var b=iq.getBoundingClientRect();
+    gl.uniform1f(uX,b.width?.25+(b.left+b.width/2)/2/canvas.clientWidth:.68);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function still(){draw(performance.now())}
+  if(reduced){still();setInterval(still,60000);addEventListener('resize',still);new MutationObserver(still).observe(root,{attributes:true,attributeFilter:['class']});return}
+  /* capped at 30fps, and paused while a project page covers the home page */
+  (function loop(now){
+    now=now||performance.now();
+    if(now-drawn>32&&!document.getElementById('pg').classList.contains('open')){drawn=now;draw(now)}
+    requestAnimationFrame(loop);
+  })();
+})();
 var $=function(s,r){return (r||document).querySelector(s)};
 var enc=function(s){return encodeURI(s)};
 var yt=function(id){return 'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg'};
@@ -373,7 +537,7 @@ var PROJECTS=[
   d:['A 3D model of the first watch (proper watch) I bought myself, designed for VFX and product visualisation. The model was constructed in Maya and the leather straps were sculpted in Blender, with a high-poly mesh baked in Substance Painter.'],m:[['Field','3D Visualisation'],['Software','Maya, Blender, Substance Painter, Photoshop']],
   vids:[P+'Personal Projects/Seiko Dress Watch/LiquidSeiko.webm',P+'Personal Projects/Seiko Dress Watch/SeikoShot1.webm'],
   grid:true, /* images sit in the same two-column grid as the videos */
-  wide:P+'Personal Projects/Seiko Dress Watch/Main_720p.webm', /* full-width widescreen video at the end */
+  wide:P+'Personal Projects/Seiko Dress Watch/SeikoWide.webm', /* full-width widescreen video at the end */
   im:['1.png','3.png'].map(function(f){return P+'Personal Projects/Seiko Dress Watch/'+f})},
  {n:'Youtube Thumbnails',kind:'gd',sub:'Thumbnail Design',year:'2026',
   d:['A selection of YouTube thumbnail designs made for creators and channels.'],
