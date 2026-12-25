@@ -83,6 +83,8 @@ dl{display:grid;gap:14px}dt{color:var(--mid);font-size:12px;margin-bottom:5px}dd
 .vid:hover .pl{transform:scale(1.12)}.vid:has(iframe) .pl{display:none}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .vgrid video{width:100%;height:auto;display:block;border-radius:8px;background:#111}
+.vgrid img{width:100%;height:auto;display:block;border-radius:8px;background:#eee}
+.vgrid video.wide{grid-column:1/-1;aspect-ratio:16/9;object-fit:cover}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wire{position:relative;overflow:hidden;border-radius:8px;background:#eee;cursor:pointer}
 .wire img{display:block;width:100%;height:auto}
@@ -121,7 +123,7 @@ dl{display:grid;gap:14px}dt{color:var(--mid);font-size:12px;margin-bottom:5px}dd
 html.dark{--bg:#111;--ink:#eee;--mid:#999;color-scheme:dark}
 html.dark .pg,html.dark .side{background:var(--bg)}
 html.dark .side{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 60px rgba(0,0,0,.6)}
-html.dark .img,html.dark .rt>img,html.dark .grid img,html.dark .wire{background:#222}
+html.dark .img,html.dark .rt>img,html.dark .grid img,html.dark .vgrid img,html.dark .wire{background:#222}
 html.dark .inq input,html.dark .inq select,html.dark .inq textarea{background-color:#1a1a1a;border-color:#333}
 html.dark .inq input:focus,html.dark .inq select:focus,html.dark .inq textarea:focus{border-color:var(--ink)}
 html.dark .inq select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23eee' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
@@ -368,9 +370,11 @@ var PROJECTS=[
   m:[['Role','3D Environment Artist'],['Field','3D Visualisation'],['Software','Unreal Engine 5, Maya, Substance Painter, Photoshop']],
   im:[1,2,3,4,5,6,7,8].map(function(n){return P+'UNI/VED Screenshots/HighresScreenshot0000'+n+'.jpg'})},
  {n:'Seiko Dress Watch',kind:'3d',sub:'3D Product Visualisation',year:'2026',
-  d:['Project details coming soon.'],m:[],
+  d:['A 3D model of the first watch (proper watch) I bought myself, designed for VFX and product visualisation. The model was constructed in Maya and the leather straps were sculpted in Blender, with a high-poly mesh baked in Substance Painter.'],m:[['Field','3D Visualisation'],['Software','Maya, Blender, Substance Painter, Photoshop']],
   vids:[P+'Personal Projects/Seiko Dress Watch/LiquidSeiko.webm',P+'Personal Projects/Seiko Dress Watch/SeikoShot1.webm'],
-  im:['1.png','2.png','3.png'].map(function(f){return P+'Personal Projects/Seiko Dress Watch/'+f})},
+  grid:true, /* images sit in the same two-column grid as the videos */
+  wide:P+'Personal Projects/Seiko Dress Watch/Main_720p.webm', /* full-width widescreen video at the end */
+  im:['1.png','3.png'].map(function(f){return P+'Personal Projects/Seiko Dress Watch/'+f})},
  {n:'Youtube Thumbnails',kind:'gd',sub:'Thumbnail Design',year:'2026',
   d:['A selection of YouTube thumbnail designs made for creators and channels.'],
   m:[['Field','Graphic Design'],['Deliverable','YouTube Thumbnails']],
@@ -477,9 +481,16 @@ function esc(s){return s}
 function show(html){closeSide();pg.innerHTML=html;var tp=pg.querySelector('.l');if(tp)tp.classList.toggle('ov',tp.scrollHeight>tp.clientHeight+2);pg.scrollTop=0;pg.classList.add('open');glow.classList.remove('on')}
 function close(){pg.classList.remove('open');cur=-1}
 function blocks(d){return d.map(function(t){return typeof t==='string'?'<p>'+t+'</p>':t[0]==='h'?'<h3>'+t[1]+'</h3>':'<ul>'+t[1].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}).join('')}
+function media(p){
+  var vid=function(v,c){return '<video'+(c?' class="'+c+'"':'')+' src="'+enc(v)+'" autoplay muted loop playsinline controls preload="metadata"></video>'};
+  var vids=(p.vids||[]).map(function(v){return vid(v)}).join('');
+  var ims=p.im.map(function(s){return '<img src="'+enc(s)+'" alt="'+p.n+'" loading="lazy">'}).join('');
+  if(p.grid)return '<div class="vgrid">'+vids+ims+(p.wide?vid(p.wide,'wide'):'')+'</div>';
+  return (vids?'<div class="vgrid">'+vids+'</div>':'')+ims;
+}
 function openProject(i){
   var LEN=PROJECTS.length,p=PROJECTS[i],nx=PROJECTS[(i+1)%LEN],pv=PROJECTS[(i+LEN-1)%LEN];cur=i;tInf=0;inRail=false;idle();
-  var imgs=(p.yt?'<div class="vid" role="button" tabindex="0" aria-label="Play '+p.n+'" data-yt="'+p.yt+'"><img src="'+yt(p.yt)+'" alt=""><span class="pl"></span></div>':'')+(p.vids?'<div class="vgrid">'+p.vids.map(function(v){return '<video src="'+enc(v)+'" autoplay muted loop playsinline controls preload="metadata"></video>'}).join('')+'</div>':'')+p.im.map(function(s){return '<img src="'+enc(s)+'" alt="'+p.n+'" loading="lazy">'}).join('');
+  var imgs=(p.yt?'<div class="vid" role="button" tabindex="0" aria-label="Play '+p.n+'" data-yt="'+p.yt+'"><img src="'+yt(p.yt)+'" alt=""><span class="pl"></span></div>':'')+media(p);
   var extra='';
   if(p.wire)extra+='<h3>Renders / Wireframe</h3><p>'+p.wire.desc+'</p><div class="wgrid">'+p.wire.r.map(function(u,n){return '<div class="wire"><img src="'+enc(u)+'" alt="" loading="lazy"><img class="wf" src="'+enc(p.wire.w[n]||u)+'" alt="" loading="lazy"></div>'}).join('')+'</div>';
   if(p.props)extra+='<h3>More props</h3><img src="'+enc(p.props)+'" alt="More props" loading="lazy">';
