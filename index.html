@@ -24,6 +24,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
 p,h1,h2,ul,dl,dd{margin:0}
 #smoke{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;pointer-events:none;z-index:0}
+#glow{display:none!important} /* hovering a tile no longer tints the background */
 #glow{position:fixed;inset:-10%;background:center/cover no-repeat;filter:blur(80px) saturate(1.2);opacity:0;transition:opacity .6s ease;pointer-events:none;z-index:0}
 #glow.on{opacity:.16}
 
@@ -189,6 +190,16 @@ html.dark .send{color:var(--bg)}
   .pg{grid-template-columns:1fr;display:block}.l{position:static;height:auto;gap:36px}.rt{padding:0 16px 16px}
   .l h2{font-size:56px}.grid{grid-template-columns:1fr}
   .l{overflow:visible;gap:36px}.l.ov{-webkit-mask-image:none;mask-image:none}
+}
+/* phones: lock the home page to the screen; only the carousels, project pages and panels move */
+@media (max-width:820px){
+  html,body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+  body{position:fixed;inset:0;width:100%;height:auto}
+  main{position:fixed;inset:0;overflow:hidden}
+  .band{touch-action:pan-x;overscroll-behavior:contain}
+  .pg,.sd-body{touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
+  #tod{touch-action:none}
+  .inq input,.inq select,.inq textarea{font-size:16px} /* smaller text makes iPhones zoom in on tap */
 }
 #intro{position:fixed;inset:0;z-index:1000;background:#111;display:block;opacity:1;transition:opacity .6s var(--ease);cursor:pointer}
 html:not(.intro-active) #intro:not(.leaving){display:none}
@@ -679,6 +690,12 @@ pg.addEventListener('click',function(e){
   if(e.target.closest('[data-act="back"]'))return close();
   var n=e.target.closest('[data-next]');if(n)openProject(+n.dataset.next);
 });
+/* older iPhones ignore parts of the CSS lock above, so block stray drags here too */
+document.addEventListener('touchmove',function(e){
+  if(!window.matchMedia('(max-width:820px)').matches||e.touches.length>1)return;
+  if(e.target.closest&&e.target.closest('.pg.open,.side.open .sd-body,.band,#tod'))return;
+  e.preventDefault();
+},{passive:false});
 $('#themeBtn').addEventListener('click',function(){
   var d=document.documentElement.classList.toggle('dark');
   try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}
